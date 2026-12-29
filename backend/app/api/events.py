@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Query, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.dependencies import get_db
@@ -25,8 +25,22 @@ def create_event(
 
 
 @router.get("/", response_model=list[EventResponse])
-def get_events(db: Session = Depends(get_db)):
-    return event_service.get_events(db)
+def get_events(
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=10, ge=1, le=100),
+    search: str | None = None,
+    category: str | None = None,
+    location: str | None = None,
+    db: Session = Depends(get_db),
+):
+    return event_service.get_events(
+        db=db,
+        page=page,
+        limit=limit,
+        search=search,
+        category=category,
+        location=location,
+    )
 
 
 @router.get("/{event_id}", response_model=EventResponse)

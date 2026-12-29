@@ -21,8 +21,29 @@ def create_event(
     return event
 
 
-def get_events(db: Session) -> list[Event]:
-    return db.query(Event).all()
+def get_events(
+    db: Session,
+    page: int = 1,
+    limit: int = 10,
+    search: str | None = None,
+    category: str | None = None,
+    location: str | None = None,
+) -> list[Event]:
+
+    query = db.query(Event)
+
+    if search:
+        query = query.filter(Event.title.ilike(f"%{search}%"))
+
+    if category:
+        query = query.filter(Event.category.ilike(category))
+
+    if location:
+        query = query.filter(Event.location.ilike(f"%{location}%"))
+
+    offset = (page - 1) * limit
+
+    return query.offset(offset).limit(limit).all()
 
 
 def get_event(db: Session, event_id: int) -> Event | None:
