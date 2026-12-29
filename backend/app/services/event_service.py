@@ -1,0 +1,50 @@
+from sqlalchemy.orm import Session
+
+from app.models import Event
+from app.schemas.event import EventCreate, EventUpdate
+
+
+def create_event(
+    db: Session,
+    event_data: EventCreate,
+    organizer_id: int,
+) -> Event:
+    event = Event(
+        **event_data.model_dump(),
+        organizer_id=organizer_id,
+    )
+
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+
+    return event
+
+
+def get_events(db: Session) -> list[Event]:
+    return db.query(Event).all()
+
+
+def get_event(db: Session, event_id: int) -> Event | None:
+    return db.query(Event).filter(Event.id == event_id).first()
+
+
+def update_event(
+    db: Session,
+    event: Event,
+    event_data: EventUpdate,
+) -> Event:
+    updates = event_data.model_dump(exclude_unset=True)
+
+    for field, value in updates.items():
+        setattr(event, field, value)
+
+    db.commit()
+    db.refresh(event)
+
+    return event
+
+
+def delete_event(db: Session, event: Event) -> None:
+    db.delete(event)
+    db.commit()
