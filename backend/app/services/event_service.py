@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-
+from math import ceil
 from app.models import Event
 from app.schemas.event import EventCreate, EventUpdate
 
@@ -28,7 +28,7 @@ def get_events(
     search: str | None = None,
     category: str | None = None,
     location: str | None = None,
-) -> list[Event]:
+) -> dict:
 
     query = db.query(Event)
 
@@ -41,10 +41,20 @@ def get_events(
     if location:
         query = query.filter(Event.location.ilike(f"%{location}%"))
 
+    total = query.count()
+
     offset = (page - 1) * limit
+    events = query.offset(offset).limit(limit).all()
 
-    return query.offset(offset).limit(limit).all()
+    pages = ceil(total / limit)
 
+    return {
+        "items": events,
+        "total": total,
+        "page": page,
+        "limit": limit,
+        "pages": pages,
+    }
 
 def get_event(db: Session, event_id: int) -> Event | None:
     return db.query(Event).filter(Event.id == event_id).first()

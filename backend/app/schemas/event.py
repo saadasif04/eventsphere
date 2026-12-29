@@ -33,3 +33,10 @@ class EventResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+    
+class EventListResponse(BaseModel):
+    items: list[EventResponse]
+    total: int
+    page: int
+    limit: int
+    pages: int

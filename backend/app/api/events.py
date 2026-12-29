@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.db.dependencies import get_db
-from app.schemas.event import EventCreate, EventUpdate, EventResponse
+from app.schemas.event import EventCreate, EventUpdate, EventResponse, EventListResponse
 from app.services import event_service
 
 
@@ -20,11 +20,11 @@ def create_event(
     return event_service.create_event(
         db=db,
         event_data=event_data,
-        organizer_id=1,
+        organizer_id=2,
     )
 
 
-@router.get("/", response_model=list[EventResponse])
+@router.get("/", response_model=EventListResponse)
 def get_events(
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=10, ge=1, le=100),
