@@ -1,6 +1,6 @@
 
 from fastapi import FastAPI
-from app.api.events import router as events_router
+from app.api import events, users
 
 app = FastAPI(
     title="EventSphere API",
@@ -8,7 +8,8 @@ app = FastAPI(
     version="1.0.0",
 )
 
-app.include_router(events_router, prefix="/api")
+app.include_router(events.router, prefix="/api")
+app.include_router(users.router, prefix="/api")
 
 @app.get("/")
 def root():
